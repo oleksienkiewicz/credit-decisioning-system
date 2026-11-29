@@ -40,7 +40,11 @@
         <td>{{ application.credit_amount }}</td>
     </tr>
     <tr>
-        <th>Number of instalments</th>
+        <th>Price of financed goods</th>
+        <td>{{ application.goods_price|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>Number of installments</th>
         <td>{{ application.num_installments }}</td>
     </tr>
     <tr>
@@ -59,6 +63,18 @@
     <tr>
         <th>Education</th>
         <td>{{ application.get_education_display }}</td>
+    </tr>
+    <tr>
+        <th>Owns a car</th>
+        <td>{{ application.owns_car|yesno:"Yes,No,—" }}</td>
+    </tr>
+    <tr>
+        <th>Housing</th>
+        <td>{{ application.get_housing_type_display|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>External score 1</th>
+        <td>{{ application.ext_score_1|default_if_none:"—" }}</td>
     </tr>
     <tr>
         <th>External score 2</th>

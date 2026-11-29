@@ -9,17 +9,16 @@ REJECT_ABOVE = 0.20
 
 
 def decide_status(probability_of_default):
-    """Zamienia PD na status wniosku według progów."""
+    """Map a PD to an application status using the decision thresholds."""
     if probability_of_default < APPROVE_BELOW:
         return LoanApplication.Status.AUTO_APPROVED
-    elif probability_of_default > REJECT_ABOVE:
+    if probability_of_default > REJECT_ABOVE:
         return LoanApplication.Status.AUTO_REJECTED
-    else:
-        return LoanApplication.Status.MANUAL_REVIEW 
+    return LoanApplication.Status.MANUAL_REVIEW
 
 
 def application_create(request):
-    """Formularz nowego wniosku: GET pokazuje, POST zapisuje i ocenia."""
+    """Show the application form (GET), or save and score a submitted application (POST)."""
     if request.method == "POST":
         form = LoanApplicationForm(request.POST)
         if form.is_valid():
@@ -40,6 +39,6 @@ def application_create(request):
 
 
 def application_detail(request, pk):
-    """Strona z danymi wniosku i decyzją."""
+    """Show an application with its scoring result and decision."""
     application = get_object_or_404(LoanApplication, pk=pk)
     return render(request, "applications/application_detail.html", {"application": application})

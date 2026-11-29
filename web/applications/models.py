@@ -3,7 +3,7 @@ from django.db import models
 
 
 class LoanApplication(models.Model):
-    """Wniosek kredytowy: dane od klienta + wynik scoringu + status."""
+    """Loan application: applicant data, scoring result and status."""
 
     class Status(models.TextChoices):
         AUTO_APPROVED = "AUTO_APPROVED", "Auto approved"
@@ -25,25 +25,62 @@ class LoanApplication(models.Model):
         LOWER_SECONDARY = "Lower secondary", "Lower secondary"
         ACADEMIC_DEGREE = "Academic degree", "Academic degree"
 
-    income = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(1)])
-    credit_amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(1)])
+    class HousingType(models.TextChoices):
+        HOUSE = "House / apartment", "House / apartment"
+        WITH_PARENTS = "With parents", "With parents"
+        MUNICIPAL = "Municipal apartment", "Municipal apartment"
+        RENTED = "Rented apartment", "Rented apartment"
+        OTHER = "Other", "Other"
 
-    num_installments = models.PositiveSmallIntegerField(validators=[MinValueValidator(8), MaxValueValidator(46)])
-    age_years = models.PositiveSmallIntegerField(validators=[MinValueValidator(20), MaxValueValidator(70)])
+    income = models.DecimalField(
+        "income", max_digits=12, decimal_places=2, validators=[MinValueValidator(1)]
+    )
+    credit_amount = models.DecimalField(
+        "loan amount", max_digits=12, decimal_places=2, validators=[MinValueValidator(1)]
+    )
+    goods_price = models.DecimalField(
+        "price of financed goods", max_digits=12, decimal_places=2, null=True,
+        validators=[MinValueValidator(1)],
+    )
 
-    employment_years = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0)])
+    num_installments = models.PositiveSmallIntegerField(
+        "number of installments", validators=[MinValueValidator(8), MaxValueValidator(46)]
+    )
+    age_years = models.PositiveSmallIntegerField(
+        "age", validators=[MinValueValidator(20), MaxValueValidator(70)]
+    )
+    employment_years = models.FloatField(
+        "years employed", null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(50)],
+        help_text="Leave empty for pensioners.",
+    )
 
-    income_type = models.CharField(max_length=32, choices=IncomeType.choices)
-    education = models.CharField(max_length=64, choices=Education.choices)
+    income_type = models.CharField("income source", max_length=32, choices=IncomeType.choices)
+    education = models.CharField("education", max_length=64, choices=Education.choices)
+    owns_car = models.BooleanField("owns a car", null=True)
+    housing_type = models.CharField("housing", max_length=32, choices=HousingType.choices, null=True)
 
-    ext_score_2 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(1)])
-    ext_score_3 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(1)])
+    ext_score_1 = models.FloatField(
+        "external score 1", null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(1)],
+        help_text="Credit bureau score from 0 to 1. Leave empty if unavailable.",
+    )
+    ext_score_2 = models.FloatField(
+        "external score 2", null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(1)],
+        help_text="Credit bureau score from 0 to 1. Leave empty if unavailable.",
+    )
+    ext_score_3 = models.FloatField(
+        "external score 3", null=True, blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(1)],
+        help_text="Credit bureau score from 0 to 1. Leave empty if unavailable.",
+    )
 
-    probability_of_default = models.FloatField(null=True, blank=True)
-    model_version = models.CharField(max_length=32, blank=True)
+    probability_of_default = models.FloatField("probability of default", null=True, blank=True)
+    model_version = models.CharField("model version", max_length=32, blank=True)
 
-    status = models.CharField(max_length=20, default=Status.NOT_SCORED, choices=Status.choices)
-    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField("status", max_length=20, default=Status.NOT_SCORED, choices=Status.choices)
+    created_at = models.DateTimeField("submitted", auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
