@@ -2,14 +2,31 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
+class InvalidTransition(Exception):
+    """Raised when an application is moved to a status not allowed from its current one."""
+
+
 class LoanApplication(models.Model):
-    """Loan application: applicant data, scoring result and status."""
+    """Loan application: applicant data, scoring result, status and its allowed transitions."""
 
     class Status(models.TextChoices):
-        AUTO_APPROVED = "AUTO_APPROVED", "Auto approved"
-        MANUAL_REVIEW = "MANUAL_REVIEW", "Manual review"
-        AUTO_REJECTED = "AUTO_REJECTED", "Auto rejected"
         NOT_SCORED = "NOT_SCORED", "Not scored"
+        AUTO_APPROVED = "AUTO_APPROVED", "Auto approved"
+        AUTO_REJECTED = "AUTO_REJECTED", "Auto rejected"
+        MANUAL_REVIEW = "MANUAL_REVIEW", "Manual review"
+        IN_REVIEW = "IN_REVIEW", "In review"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+
+    ALLOWED_TRANSITIONS = {
+        Status.NOT_SCORED: {Status.MANUAL_REVIEW, Status.AUTO_REJECTED, Status.AUTO_APPROVED},
+        Status.AUTO_APPROVED: set(),
+        Status.AUTO_REJECTED: set(),
+        Status.MANUAL_REVIEW: {Status.IN_REVIEW},
+        Status.IN_REVIEW: {Status.MANUAL_REVIEW, Status.APPROVED, Status.REJECTED},
+        Status.APPROVED: set(),
+        Status.REJECTED: set(),
+    }
 
     class IncomeType(models.TextChoices):
         WORKING = "Working", "Working"
@@ -78,6 +95,7 @@ class LoanApplication(models.Model):
 
     probability_of_default = models.FloatField("probability of default", null=True, blank=True)
     model_version = models.CharField("model version", max_length=32, blank=True)
+    rejection_reason = models.CharField("rejection reason", max_length=255, blank=True, default="")
 
     status = models.CharField("status", max_length=20, default=Status.NOT_SCORED, choices=Status.choices)
     created_at = models.DateTimeField("submitted", auto_now_add=True)
@@ -87,3 +105,10 @@ class LoanApplication(models.Model):
 
     def __str__(self):
         return f"Application #{self.pk} ({self.status})"
+
+    def transition_to(self, new_status):
+        """Change the status if the transition is allowed; saving is left to the caller."""
+        allowed = self.ALLOWED_TRANSITIONS[self.status]
+        if new_status not in allowed:
+            raise InvalidTransition(f"Cannot move application #{self.pk} from {self.status} to {new_status}")
+        self.status = new_status
