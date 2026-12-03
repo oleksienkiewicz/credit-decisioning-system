@@ -13,6 +13,11 @@
     </span>
 </p>
 
+{# rejection_reason is empty unless the application was rejected #}
+{% if application.rejection_reason %}
+<p><strong>Reason:</strong> {{ application.rejection_reason }}</p>
+{% endif %}
+
 <h2>Scoring</h2>
 {% if application.probability_of_default is not None %}
 <table>
@@ -25,8 +30,10 @@
         <td>{{ application.model_version }}</td>
     </tr>
 </table>
-{% else %}
+{% elif application.status == "NOT_SCORED" %}
 <p>This application has not been scored yet (the model service was unavailable).</p>
+{% else %}
+<p>Not scored: the application was rejected by a knock-out rule before the model was called.</p>
 {% endif %}
 
 <h2>Application details</h2>
