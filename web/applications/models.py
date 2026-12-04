@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -97,11 +98,30 @@ class LoanApplication(models.Model):
     model_version = models.CharField("model version", max_length=32, blank=True)
     rejection_reason = models.CharField("rejection reason", max_length=255, blank=True, default="")
 
+    applicant = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="applicant",
+        on_delete=models.PROTECT,
+        related_name="applications",
+        null=True,
+        blank=True,
+    )
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="assigned analyst",
+        on_delete=models.PROTECT,
+        related_name="assigned_applications",
+        null=True,
+        blank=True,
+    )
+    decided_at = models.DateTimeField("decided at", null=True, blank=True)
+
     status = models.CharField("status", max_length=20, default=Status.NOT_SCORED, choices=Status.choices)
     created_at = models.DateTimeField("submitted", auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
+        permissions = [("review_application", "Can review loan applications")]
 
     def __str__(self):
         return f"Application #{self.pk} ({self.status})"
