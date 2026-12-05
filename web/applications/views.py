@@ -1,3 +1,6 @@
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
+from django.http import Http404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,12 +19,13 @@ from .services import (
 REVIEW_PERMISSION = "applications.review_application"
 
 
+@login_required
 def application_create(request):
     """Show the application form (GET), or submit an application and show its decision (POST)."""
     if request.method == "POST":
         form = LoanApplicationForm(request.POST)
         if form.is_valid():
-            application = submit_application(form.cleaned_data)
+            application = submit_application(form.cleaned_data, request.user)
             return redirect("application_detail", pk=application.pk)
     else:
         form = LoanApplicationForm()
@@ -29,9 +33,12 @@ def application_create(request):
     return render(request, "applications/application_form.html", {"form": form})
 
 
+@login_required
 def application_detail(request, pk):
-    """Show an application with its scoring result and decision."""
+    """Show an application to its applicant or to an analyst."""
     application = get_object_or_404(LoanApplication, pk=pk)
+    if application.applicant != request.user and not request.user.has_perm(REVIEW_PERMISSION):
+        raise Http404("Application not found")         
     return render(request, "applications/application_detail.html", {"application": application})
 
 
@@ -111,3 +118,28 @@ def decide(request, pk):
     outcome = "approved" if approve else "rejected"
     messages.success(request, f"Application #{pk} {outcome}.")
     return redirect("queue")
+
+def signup(request):
+    """Customer registration; the new user is logged in straight away."""
+    if request.user.is_authenticated:
+        return redirect("application_create")
+
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"Welcome {user.username}")
+            return redirect("application_create")
+
+    else:
+        form = UserCreationForm()
+
+    return render(request, "registration/signup.html", {"form": form})
+
+
+@login_required
+def my_applications(request):
+    """List of the logged-in customer's applications, newest first."""
+    applications = request.user.applications.all()
+    return render(request, "applications/my_applications.html", {"applications": applications})

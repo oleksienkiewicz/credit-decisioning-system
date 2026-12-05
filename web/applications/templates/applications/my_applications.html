@@ -1,0 +1,37 @@
+{% extends "applications/base.html" %}
+
+{% block title %}My applications{% endblock %}
+
+{% block content %}
+<h1>My applications</h1>
+
+<table class="list">
+    <tr>
+        <th>#</th>
+        <th>Submitted</th>
+        <th>Loan amount</th>
+        <th>Installments</th>
+        <th>Status</th>
+    </tr>
+    {% for application in applications %}
+    <tr>
+        <td><a href="{% url 'application_detail' application.pk %}">#{{ application.pk }}</a></td>
+        <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ application.credit_amount }}</td>
+        <td>{{ application.num_installments }}</td>
+        <td>
+            <span class="status status-{{ application.status|lower }}">
+                {{ application.get_status_display }}
+            </span>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5" class="muted">
+            You have no applications yet.
+            <a href="{% url 'application_create' %}">Submit your first one.</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

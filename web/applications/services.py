@@ -35,9 +35,9 @@ def decide_status(probability_of_default):
     return LoanApplication.Status.MANUAL_REVIEW
 
 
-def submit_application(data):
-    """Create an application from validated data, run the process and return it."""
-    application = LoanApplication.objects.create(**data)
+def submit_application(data, applicant):
+    """Create an application for the applicant from validated data, run the process and return it."""
+    application = LoanApplication.objects.create(**data,  applicant=applicant)
 
     reason = knockout_reason(application)
     if reason is not None:

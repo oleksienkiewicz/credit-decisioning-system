@@ -1,0 +1,17 @@
+{# Customer registration; the view passes Django's UserCreationForm #}
+{% extends "applications/base.html" %}
+
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<h1>Create an account</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {# Username, password and password confirmation, with Django's password rules as help text #}
+    {{ form.as_p }}
+    <button type="submit">Sign up</button>
+</form>
+
+<p class="muted">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}
