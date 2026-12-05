@@ -1,0 +1,53 @@
+{% extends "applications/base.html" %}
+
+{% block title %}Review queue{% endblock %}
+
+{% block content %}
+<h1>Review queue</h1>
+
+{# `current` is the analyst's application in review, or None #}
+<div class="card">
+    {% if current %}
+    <p><strong>Your current application:</strong>
+        <a href="{% url 'review' current.pk %}">#{{ current.pk }}</a>
+        (PD {{ current.probability_of_default|floatformat:3 }})
+    </p>
+    <p class="muted">Finish or release it before taking the next one.</p>
+    {% else %}
+    <p class="muted">You have no application in review. Take one from the queue below.</p>
+    {% endif %}
+</div>
+
+<h2>Waiting for review</h2>
+<table class="list">
+    <tr>
+        <th>#</th>
+        <th>Submitted</th>
+        <th>PD</th>
+        <th>Loan amount</th>
+        <th></th>
+    </tr>
+    {% for application in waiting %}
+    <tr>
+        <td><a href="{% url 'review' application.pk %}">#{{ application.pk }}</a></td>
+        <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ application.probability_of_default|floatformat:3 }}</td>
+        <td>{{ application.credit_amount }}</td>
+        <td>
+            {# Taking changes data, so it is a POST form, not a link #}
+            {% if not current %}
+            <form class="inline" method="post" action="{% url 'take' application.pk %}">
+                {% csrf_token %}
+                <button class="small" type="submit">Take</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {# {% empty %} renders when the loop has nothing to show #}
+    {% empty %}
+    <tr>
+        <td colspan="5" class="muted">The queue is empty.</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

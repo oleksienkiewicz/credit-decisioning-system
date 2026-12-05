@@ -136,3 +136,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Authentication
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "application_create"
+LOGOUT_REDIRECT_URL = "login"

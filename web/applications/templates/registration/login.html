@@ -1,0 +1,17 @@
+{# Template for Django's built-in LoginView; it looks for registration/login.html #}
+{% extends "applications/base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<h1>Log in</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {# The view passes a ready AuthenticationForm: username and password, plus "wrong password" errors #}
+    {{ form.as_p }}
+    {# `next` = the page @login_required sent the user away from; LoginView redirects back there #}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Log in</button>
+</form>
+{% endblock %}

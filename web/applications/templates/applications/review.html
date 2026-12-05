@@ -1,0 +1,120 @@
+{% extends "applications/base.html" %}
+
+{% block title %}Review #{{ application.pk }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'queue' %}">&larr; Back to queue</a></p>
+
+<h1>Application #{{ application.pk }}</h1>
+
+<p>
+    <span class="status status-{{ application.status|lower }}">
+        {{ application.get_status_display }}
+    </span>
+</p>
+
+{% if application.rejection_reason %}
+<p><strong>Reason:</strong> {{ application.rejection_reason }}</p>
+{% endif %}
+
+{# What the analyst can do depends on the status and on who holds the application #}
+{% if application.status == "MANUAL_REVIEW" %}
+<form method="post" action="{% url 'take' application.pk %}">
+    {% csrf_token %}
+    <button type="submit">Take this application</button>
+</form>
+
+{% elif application.status == "IN_REVIEW" and application.assigned_to == user %}
+<h2>Your decision</h2>
+<form method="post" action="{% url 'decide' application.pk %}" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit decision</button>
+</form>
+<div class="actions">
+    <form method="post" action="{% url 'release' application.pk %}">
+        {% csrf_token %}
+        <button class="secondary" type="submit">Release to queue</button>
+    </form>
+</div>
+
+{% elif application.status == "IN_REVIEW" %}
+<p class="muted">In review by {{ application.assigned_to.username }}.</p>
+
+{% elif application.decided_at %}
+<p class="muted">Decided by {{ application.assigned_to.username }}
+    on {{ application.decided_at|date:"Y-m-d H:i" }}.</p>
+{% endif %}
+
+<h2>Scoring</h2>
+<table>
+    <tr>
+        <th>Probability of default</th>
+        <td>{{ application.probability_of_default|floatformat:3|default:"—" }}</td>
+    </tr>
+    <tr>
+        <th>Model version</th>
+        <td>{{ application.model_version|default:"—" }}</td>
+    </tr>
+    <tr>
+        <th>Submitted</th>
+        <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+    </tr>
+</table>
+
+<h2>Application details</h2>
+<table>
+    <tr>
+        <th>Income</th>
+        <td>{{ application.income }}</td>
+    </tr>
+    <tr>
+        <th>Loan amount</th>
+        <td>{{ application.credit_amount }}</td>
+    </tr>
+    <tr>
+        <th>Price of financed goods</th>
+        <td>{{ application.goods_price|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>Number of installments</th>
+        <td>{{ application.num_installments }}</td>
+    </tr>
+    <tr>
+        <th>Age</th>
+        <td>{{ application.age_years }}</td>
+    </tr>
+    <tr>
+        <th>Employment (years)</th>
+        <td>{{ application.employment_years|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>Income type</th>
+        <td>{{ application.get_income_type_display }}</td>
+    </tr>
+    <tr>
+        <th>Education</th>
+        <td>{{ application.get_education_display }}</td>
+    </tr>
+    <tr>
+        <th>Owns a car</th>
+        <td>{{ application.owns_car|yesno:"Yes,No,—" }}</td>
+    </tr>
+    <tr>
+        <th>Housing</th>
+        <td>{{ application.get_housing_type_display|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>External score 1</th>
+        <td>{{ application.ext_score_1|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>External score 2</th>
+        <td>{{ application.ext_score_2|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+        <th>External score 3</th>
+        <td>{{ application.ext_score_3|default_if_none:"—" }}</td>
+    </tr>
+</table>
+{% endblock %}

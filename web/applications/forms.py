@@ -38,3 +38,27 @@ class LoanApplicationForm(forms.ModelForm):
             self.add_error("goods_price", "Goods price cannot exceed the loan amount")
 
         return cleaned_data
+
+
+class ManualDecisionForm(forms.Form):
+    """Analyst decision: approve or reject; a rejection needs a reason."""
+
+    DECISION_CHOICES = [("approve", "Approve"), ("reject", "Reject")]
+
+    decision = forms.ChoiceField(choices=DECISION_CHOICES, widget=forms.RadioSelect)
+    comment = forms.CharField(
+        label="Reason",
+        required=False,
+        max_length=255,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def clean(self):
+        """Require a reason when the analyst rejects."""
+        cleaned_data = super().clean()
+        decision = cleaned_data.get("decision")
+        comment = (cleaned_data.get("comment") or "").strip()
+
+        if decision == "reject" and not comment:
+            self.add_error("comment", "A rejection needs a reason.")
+        return cleaned_data
