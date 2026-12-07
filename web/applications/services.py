@@ -52,6 +52,7 @@ def submit_application(data, applicant):
 
     pd_value = result["probability_of_default"]
     application.probability_of_default = pd_value
+    application.reasons = result["reasons"]
     application.model_version = result["model_version"]
 
     status = decide_status(pd_value)

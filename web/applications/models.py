@@ -2,6 +2,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from .explanations import describe_reasons
+
 
 class InvalidTransition(Exception):
     """Raised when an application is moved to a status not allowed from its current one."""
@@ -97,6 +99,7 @@ class LoanApplication(models.Model):
     probability_of_default = models.FloatField("probability of default", null=True, blank=True)
     model_version = models.CharField("model version", max_length=32, blank=True)
     rejection_reason = models.CharField("rejection reason", max_length=255, blank=True, default="")
+    reasons = models.JSONField("decision reasons", default=list, blank=True)
 
     applicant = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -132,3 +135,11 @@ class LoanApplication(models.Model):
         if new_status not in allowed:
             raise InvalidTransition(f"Cannot move application #{self.pk} from {self.status} to {new_status}")
         self.status = new_status
+
+    def analyst_reasons(self):
+        """Main factors behind the PD in both directions, for the analyst."""
+        return describe_reasons(self.reasons)
+
+    def customer_reasons(self):
+        """Factors that raised the risk, shown to the customer after a rejection."""
+        return describe_reasons(self.reasons, only_raising=True)

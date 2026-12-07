@@ -18,6 +18,21 @@
 <p><strong>Reason:</strong> {{ application.rejection_reason }}</p>
 {% endif %}
 
+{# Right to an explanation: after a rejection the customer sees the factors that raised the risk #}
+{% if application.status == "AUTO_REJECTED" or application.status == "REJECTED" %}
+{% with factors=application.customer_reasons %}
+{% if factors %}
+<h2>Why was this application rejected?</h2>
+<p>The main factors that increased the assessed credit risk:</p>
+<ul class="factors">
+    {% for factor in factors %}
+    <li><span class="factor-up">&uarr;</span> {{ factor.label }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endwith %}
+{% endif %}
+
 <h2>Scoring</h2>
 {% if application.probability_of_default is not None %}
 <table>

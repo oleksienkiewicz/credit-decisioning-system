@@ -62,6 +62,25 @@
     </tr>
 </table>
 
+{# {% with %} calls the model method once and keeps the result under a short name #}
+{% with factors=application.analyst_reasons %}
+{% if factors %}
+<h2>Main factors</h2>
+<p class="muted">Strongest influences on this PD according to the model (SHAP).</p>
+<ul class="factors">
+    {% for factor in factors %}
+    <li>
+        {% if factor.raises_risk %}
+        <span class="factor-up">&uarr;</span> {{ factor.label }} <span class="muted">raises risk</span>
+        {% else %}
+        <span class="factor-down">&darr;</span> {{ factor.label }} <span class="muted">lowers risk</span>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endwith %}
+
 <h2>Application details</h2>
 <table>
     <tr>
