@@ -1,5 +1,5 @@
 """
-Inference service: loads the model artifact and returns PD for an application.
+Inference service: loads the model artifact and returns PD and the top SHAP reasons for an application.
 
 Run from the repo root: uvicorn model_service.main:app --reload
 """
@@ -13,6 +13,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 
 from model_service.schemas import HealthResponse, ScoreRequest, ScoreResponse
+from model_service.explain import top_reasons
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = REPO_ROOT / "artifacts" / "credit_model_v2.joblib"
@@ -48,12 +49,13 @@ def health():
 
 @app.post("/score", response_model=ScoreResponse)
 def score(request: ScoreRequest):
-    """Return the probability of default for one application."""
+    """Return the probability of default and the top SHAP reasons for one application."""
     artifact = app.state.artifact
     if artifact is None:
         raise HTTPException(status_code=503, detail="Model is not loaded. Please try again later.")
 
     df = pd.DataFrame([request.model_dump()])
     pd_value = float(artifact["pipeline"].predict_proba(df)[:, 1][0])
+    reasons = top_reasons(artifact["pipeline"], df)
 
-    return ScoreResponse(probability_of_default=pd_value, model_version=artifact["model_version"])
+    return ScoreResponse(probability_of_default=pd_value, reasons=reasons, model_version=artifact["model_version"])

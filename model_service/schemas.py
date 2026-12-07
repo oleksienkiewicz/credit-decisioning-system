@@ -43,11 +43,17 @@ class ScoreRequest(BaseModel):
         
         return self
 
+class Reason(BaseModel):
+    """One SHAP reason: a model feature and its contribution in log-odds (positive raises risk)."""
+
+    feature: str
+    impact: float
 
 class ScoreResponse(BaseModel):
     """Output of POST /score."""
 
     probability_of_default: float = Field(ge=0, le=1)
+    reasons: list[Reason]
     model_version: str
 
 
