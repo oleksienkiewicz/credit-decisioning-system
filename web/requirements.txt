@@ -3,3 +3,4 @@ gunicorn==26.0.0
 httpx==0.26.0
 psycopg[binary]==3.3.8
 python-dotenv==1.2.4
+whitenoise==6.12.0
