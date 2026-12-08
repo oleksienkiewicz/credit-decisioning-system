@@ -1,6 +1,9 @@
-# Ignore data, artifacts, and environment variables
+# Raw and processed data (downloaded from Kaggle, not versioned)
 data/
-artifacts/
+
+# Model artifacts: everything ignored except the model the app serves
+artifacts/*
+!artifacts/credit_model_v2.joblib
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
