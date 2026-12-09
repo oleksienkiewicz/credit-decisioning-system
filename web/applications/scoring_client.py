@@ -4,6 +4,9 @@ from decimal import Decimal
 
 import httpx
 from django.conf import settings
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Order matters: the application form shows its fields in this order.
 SCORING_FIELDS = [
@@ -46,6 +49,6 @@ def score_application(application):
         )
         response.raise_for_status()
         return response.json()
-    except httpx.HTTPError as e:
-        print(f"Scoring failed: {e}")
+    except httpx.HTTPError as error:
+        logger.warning("Scoring service unavailable for application %s: %s", application.pk, error)
         return None

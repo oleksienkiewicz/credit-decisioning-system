@@ -143,3 +143,16 @@ MAILERS = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "application_create"
 LOGOUT_REDIRECT_URL = "login"
+
+# Logging
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "simple"},
+    },
+    "root": {"handlers": ["console"], "level": "INFO"},
+}

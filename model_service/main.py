@@ -4,6 +4,7 @@ Inference service: loads the model artifact and returns PD and the top SHAP reas
 Run from the repo root: uvicorn model_service.main:app --reload
 """
 
+import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +16,9 @@ from fastapi import FastAPI, HTTPException
 from model_service.schemas import HealthResponse, ScoreRequest, ScoreResponse
 from model_service.explain import top_reasons
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger(__name__)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = REPO_ROOT / "artifacts" / "credit_model_v2.joblib"
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", DEFAULT_MODEL_PATH))
@@ -25,9 +29,10 @@ async def lifespan(app: FastAPI):
     """Load the artifact at startup; start in degraded mode if it is missing."""
     try:
         app.state.artifact = joblib.load(MODEL_PATH)
-    except FileNotFoundError as e:
+        logger.info("Loaded model %s from %s", app.state.artifact["model_version"], MODEL_PATH)
+    except FileNotFoundError:
         app.state.artifact = None
-        print(f"ERROR loading {MODEL_PATH}: {e}")
+        logger.error("Model artifact not found at %s, starting in degraded mode", MODEL_PATH)
     yield
 
 
