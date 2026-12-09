@@ -38,7 +38,12 @@ EMPLOYED_PLACEHOLDER = 365243  # DAYS_EMPLOYED code for "no employment"
 DAYS_PER_YEAR = 365.25
 
 INCOME_TYPES_KEPT = ["Working", "Commercial associate", "Pensioner", "State servant"]
-HOUSING_TYPES_KEPT = ["House / apartment", "With parents", "Municipal apartment", "Rented apartment"]
+HOUSING_TYPES_KEPT = [
+    "House / apartment",
+    "With parents",
+    "Municipal apartment",
+    "Rented apartment",
+]
 
 
 def load_data():

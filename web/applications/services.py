@@ -37,7 +37,7 @@ def decide_status(probability_of_default):
 
 def submit_application(data, applicant):
     """Create an application for the applicant from validated data, run the process and return it."""
-    application = LoanApplication.objects.create(**data,  applicant=applicant)
+    application = LoanApplication.objects.create(**data, applicant=applicant)
 
     reason = knockout_reason(application)
     if reason is not None:
@@ -102,9 +102,7 @@ def decide_manually(application_id, analyst, approve, comment):
         reason = (comment or "").strip()
         if not approve and not reason:
             raise ReviewNotAllowed("Rejection requires a reason.")
-        new_status = (
-            LoanApplication.Status.APPROVED if approve else LoanApplication.Status.REJECTED
-        )
+        new_status = LoanApplication.Status.APPROVED if approve else LoanApplication.Status.REJECTED
         application.transition_to(new_status)
         if not approve:
             application.rejection_reason = reason

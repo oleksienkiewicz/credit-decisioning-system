@@ -1,10 +1,10 @@
 """Client of the scoring service: sends an application to FastAPI and returns its PD."""
 
+import logging
 from decimal import Decimal
 
 import httpx
 from django.conf import settings
-import logging
 
 logger = logging.getLogger(__name__)
 

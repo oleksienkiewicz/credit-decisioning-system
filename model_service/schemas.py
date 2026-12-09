@@ -13,7 +13,9 @@ Education = Literal[
     "Academic degree",
 ]
 
-HousingType = Literal["House / apartment", "With parents", "Municipal apartment", "Rented apartment", "Other"]
+HousingType = Literal[
+    "House / apartment", "With parents", "Municipal apartment", "Rented apartment", "Other"
+]
 
 
 class ScoreRequest(BaseModel):
@@ -39,15 +41,17 @@ class ScoreRequest(BaseModel):
     def check_goods_price(self):
         """Goods price cannot exceed the loan amount (cash loans in the training data)."""
         if self.goods_price > self.credit_amount:
-            raise ValueError("Goods price cannot exceed the loan amount")     
-        
+            raise ValueError("Goods price cannot exceed the loan amount")
+
         return self
+
 
 class Reason(BaseModel):
     """One SHAP reason: a model feature and its contribution in log-odds (positive raises risk)."""
 
     feature: str
     impact: float
+
 
 class ScoreResponse(BaseModel):
     """Output of POST /score."""

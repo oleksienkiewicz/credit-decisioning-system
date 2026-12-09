@@ -7,8 +7,8 @@ Used by training only; the inference service never imports it.
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import pandas as pd
 import numpy as np
+import pandas as pd
 from sklearn.metrics import roc_auc_score, roc_curve
 
 
@@ -36,7 +36,9 @@ def plot_calibration(table, path):
 
     max_val = max(table["mean_pd"].max(), table["observed_rate"].max()) * 1.05
     fig, ax = plt.subplots(figsize=(6, 6))
-    ax.plot([0, max_val], [0, max_val], linestyle="--", color="gray", label="Ideal calibration (y = x)")
+    ax.plot(
+        [0, max_val], [0, max_val], linestyle="--", color="gray", label="Ideal calibration (y = x)"
+    )
     ax.plot(table["mean_pd"], table["observed_rate"], marker="o", label="Model")
     ax.set_xlabel("Mean predicted PD")
     ax.set_ylabel("Observed default rate")

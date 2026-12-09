@@ -59,7 +59,10 @@ class LoanApplication(models.Model):
         "loan amount", max_digits=12, decimal_places=2, validators=[MinValueValidator(1)]
     )
     goods_price = models.DecimalField(
-        "price of financed goods", max_digits=12, decimal_places=2, null=True,
+        "price of financed goods",
+        max_digits=12,
+        decimal_places=2,
+        null=True,
         validators=[MinValueValidator(1)],
     )
 
@@ -70,7 +73,9 @@ class LoanApplication(models.Model):
         "age", validators=[MinValueValidator(20), MaxValueValidator(70)]
     )
     employment_years = models.FloatField(
-        "years employed", null=True, blank=True,
+        "years employed",
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(50)],
         help_text="Leave empty for pensioners.",
     )
@@ -78,20 +83,28 @@ class LoanApplication(models.Model):
     income_type = models.CharField("income source", max_length=32, choices=IncomeType.choices)
     education = models.CharField("education", max_length=64, choices=Education.choices)
     owns_car = models.BooleanField("owns a car", null=True)
-    housing_type = models.CharField("housing", max_length=32, choices=HousingType.choices, null=True)
+    housing_type = models.CharField(
+        "housing", max_length=32, choices=HousingType.choices, null=True
+    )
 
     ext_score_1 = models.FloatField(
-        "external score 1", null=True, blank=True,
+        "external score 1",
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(1)],
         help_text="Credit bureau score from 0 to 1. Leave empty if unavailable.",
     )
     ext_score_2 = models.FloatField(
-        "external score 2", null=True, blank=True,
+        "external score 2",
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(1)],
         help_text="Credit bureau score from 0 to 1. Leave empty if unavailable.",
     )
     ext_score_3 = models.FloatField(
-        "external score 3", null=True, blank=True,
+        "external score 3",
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(1)],
         help_text="Credit bureau score from 0 to 1. Leave empty if unavailable.",
     )
@@ -119,7 +132,9 @@ class LoanApplication(models.Model):
     )
     decided_at = models.DateTimeField("decided at", null=True, blank=True)
 
-    status = models.CharField("status", max_length=20, default=Status.NOT_SCORED, choices=Status.choices)
+    status = models.CharField(
+        "status", max_length=20, default=Status.NOT_SCORED, choices=Status.choices
+    )
     created_at = models.DateTimeField("submitted", auto_now_add=True)
 
     class Meta:
@@ -133,7 +148,9 @@ class LoanApplication(models.Model):
         """Change the status if the transition is allowed; saving is left to the caller."""
         allowed = self.ALLOWED_TRANSITIONS[self.status]
         if new_status not in allowed:
-            raise InvalidTransition(f"Cannot move application #{self.pk} from {self.status} to {new_status}")
+            raise InvalidTransition(
+                f"Cannot move application #{self.pk} from {self.status} to {new_status}"
+            )
         self.status = new_status
 
     def analyst_reasons(self):

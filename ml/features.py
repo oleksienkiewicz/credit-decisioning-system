@@ -77,10 +77,16 @@ def main():
     df = pd.read_parquet(DATA_PATH)
     df = add_features(df)
     df.info()
-    
+
     print(f"employment_missing: {df['employment_missing'].sum():,}")
 
-    derived = ["installment_amount", "credit_to_income", "installment_to_income", "employment_missing", "goods_to_credit"]
+    derived = [
+        "installment_amount",
+        "credit_to_income",
+        "installment_to_income",
+        "employment_missing",
+        "goods_to_credit",
+    ]
     print(np.isinf(df[derived]).sum())
 
 

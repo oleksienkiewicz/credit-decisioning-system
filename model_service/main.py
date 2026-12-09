@@ -13,8 +13,8 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 
-from model_service.schemas import HealthResponse, ScoreRequest, ScoreResponse
 from model_service.explain import top_reasons
+from model_service.schemas import HealthResponse, ScoreRequest, ScoreResponse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -63,4 +63,6 @@ def score(request: ScoreRequest):
     pd_value = float(artifact["pipeline"].predict_proba(df)[:, 1][0])
     reasons = top_reasons(artifact["pipeline"], df)
 
-    return ScoreResponse(probability_of_default=pd_value, reasons=reasons, model_version=artifact["model_version"])
+    return ScoreResponse(
+        probability_of_default=pd_value, reasons=reasons, model_version=artifact["model_version"]
+    )

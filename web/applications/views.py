@@ -1,8 +1,8 @@
+from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.forms import UserCreationForm
 from django.http import Http404
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -38,7 +38,7 @@ def application_detail(request, pk):
     """Show an application to its applicant or to an analyst."""
     application = get_object_or_404(LoanApplication, pk=pk)
     if application.applicant != request.user and not request.user.has_perm(REVIEW_PERMISSION):
-        raise Http404("Application not found")         
+        raise Http404("Application not found")
     return render(request, "applications/application_detail.html", {"application": application})
 
 
@@ -107,7 +107,9 @@ def decide(request, pk):
     application = get_object_or_404(LoanApplication, pk=pk)
     form = ManualDecisionForm(request.POST)
     if not form.is_valid():
-        return render(request, "applications/review.html", {"application": application, "form": form})
+        return render(
+            request, "applications/review.html", {"application": application, "form": form}
+        )
 
     approve = form.cleaned_data["decision"] == "approve"
     try:
@@ -118,6 +120,7 @@ def decide(request, pk):
     outcome = "approved" if approve else "rejected"
     messages.success(request, f"Application #{pk} {outcome}.")
     return redirect("queue")
+
 
 def signup(request):
     """Customer registration; the new user is logged in straight away."""

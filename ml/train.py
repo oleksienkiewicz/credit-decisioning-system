@@ -41,8 +41,16 @@ def load_data():
 
 def split_data(X, y):
     """Split into train, validation and test sets, stratified by target."""
-    X_temp, X_test, y_temp, y_test = train_test_split(X, y, stratify=y, test_size=TEST_SIZE, random_state=RANDOM_STATE)
-    X_train, X_valid, y_train, y_valid = train_test_split(X_temp, y_temp, stratify=y_temp, test_size=VALID_SIZE / (1 - TEST_SIZE), random_state=RANDOM_STATE)
+    X_temp, X_test, y_temp, y_test = train_test_split(
+        X, y, stratify=y, test_size=TEST_SIZE, random_state=RANDOM_STATE
+    )
+    X_train, X_valid, y_train, y_valid = train_test_split(
+        X_temp,
+        y_temp,
+        stratify=y_temp,
+        test_size=VALID_SIZE / (1 - TEST_SIZE),
+        random_state=RANDOM_STATE,
+    )
 
     return X_train, X_valid, X_test, y_train, y_valid, y_test
 
@@ -62,13 +70,13 @@ def build_pipeline():
 def fit_pipeline(pipeline, X_train, y_train, X_valid, y_valid):
     """Fit with early stopping on the validation set."""
     pipeline.fit(
-    X_train,
-    y_train,
-    model__eval_X=add_features(X_valid),
-    model__eval_y=y_valid,
-    model__eval_metric="auc",
-    model__callbacks=[lgb.early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)],
-)
+        X_train,
+        y_train,
+        model__eval_X=add_features(X_valid),
+        model__eval_y=y_valid,
+        model__eval_metric="auc",
+        model__callbacks=[lgb.early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)],
+    )
     return pipeline
 
 
